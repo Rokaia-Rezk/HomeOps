@@ -53,6 +53,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}.stat b{font-size:22px;display:block}.stat small{color:var(--mut)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.bar2{height:8px;background:var(--pr2);border-radius:8px;overflow:hidden;margin:8px 0 4px}.bar2 i{display:block;height:100%;background:var(--pr)}
 @media(max-width:760px){.shell{grid-template-columns:1fr}}
+details.tech{margin:8px 0;font-size:13px;color:var(--mut)}details.tech summary{cursor:pointer}
 </style>
 </head>
 <body>
@@ -237,12 +238,12 @@ o.alts=['plumb','elec','paint'].filter(k=>k!==o.svc);o.src='local';return o}
 function sidePanel(t){var c=t.conf,unsure=t.src==='model'?t.review:c<50,bg=t.pr==='emerg'?'#fde8e8':'var(--pr2)';
 var h=`<div class="card" style="padding:0;overflow:hidden"><div style="padding:14px;background:${bg};color:#14213d"><small>الأولوية المقترحة</small><h2 style="margin:0">${t.pr?PN[t.pr]:(t.review?'غير مؤكد':'في انتظار البيانات')}</h2></div><div style="padding:14px">`;
 if(!t.pr&&!t.review)return h+'<p class="sub">اكتب وصفاً أو اختار الأعراض وهيظهر الاقتراح هنا.</p></div></div>';
-h+=kvh('نوع الخدمة المقترح',unsure?'غير مؤكد':svcName(t.svc))+`<div class="bar2"><i style="width:${c}%"></i></div><small>ثقة الموديل في نوع الخدمة: ${c}%</small><br><small>المصدر: ${t.src==='model'?'موديل الفرز الذكي':'قواعد مبدئية (الموديل غير متصل)'}</small>`;
+h+=kvh('نوع الخدمة المقترح',unsure?'غير مؤكد':svcName(t.svc))+(t.src==='model'?`<details class="tech"><summary>تفاصيل تقنية</summary><div class="bar2"><i style="width:${c}%"></i></div><small>ثقة الموديل في نوع الخدمة: ${c}%</small><br><small>المصدر: موديل الفرز الذكي</small></details>`:`<small style="color:var(--mut)">${TR.busy?'جاري تحليل الطلب…':'الاقتراح مبدئي (الموديل غير متصل حالياً)'}</small>`);
 if(t.safe)h+=`<p class="sub">الأولوية جاية من قاعدة أمان صريحة: ${t.safe}</p>`;
 if(t.svc&&!ENABLED[t.svc])h+='<div class="card" style="background:#e8eefc;color:#14213d;margin:10px 0">خدمة '+svcName(t.svc)+' لسه مش متاحة وهتتوفر قريباً.'+(t.pr==='emerg'?' ⚠ لو في خطر اخرج من المكان واطلب أرقام الطوارئ الرسمية.':'')+'</div>';
-if(unsure)h+='<div class="card" style="background:#fff1d6;color:#7a4a00;margin:10px 0">الموديل مش متأكد بما يكفي، راجع الاختيار تحت وأكّده.</div>';
+if(unsure)h+='<div class="card" style="background:#fff1d6;color:#7a4a00;margin:10px 0">'+(t.src==='model'?'مش متأكدين من نوع الخدمة، راجع الاختيار تحت وأكّده.':'اختار نوع الخدمة من القايمة تحت.')+'</div>';
 h+='<small>أقرب اختيارات تانية:</small><div class="chips">'+t.alts.map(k=>`<span class="chip" onclick="W.svcO='${k}';vNew()">${svcName(k)}</span>`).join('')+'</div>';
-h+=`<label>نوع الخدمة (تقدر تعدّل)</label><select onchange="W.svcO=this.value;vNew()">${ALL.map(s=>`<option value="${s[0]}" ${t.svc===s[0]?'selected':''}>${s[1]}${ENABLED[s[0]]?'':' (قريباً)'}</option>`).join('')}</select>`;
+h+=`<label>نوع الخدمة (تقدر تعدّل)</label><select onchange="W.svcO=this.value;vNew()"><option value="" ${t.svc?'':'selected'}>اختار نوع الخدمة</option>${ALL.map(s=>`<option value="${s[0]}" ${t.svc===s[0]?'selected':''}>${s[1]}${ENABLED[s[0]]?'':' (قريباً)'}</option>`).join('')}</select>`;
 h+=`<label>الأولوية (تقدر تعدّل)</label><select onchange="W.prO=this.value;vNew()">${Object.keys(PN).map(k=>`<option value="${k}" ${t.pr===k?'selected':''}>${PN[k]}</option>`).join('')}</select></div></div>`;return h}
 function attach(){return `<label>إرفاق الصور ومقاطع التوضيح (اختياري)</label><div style="border:2px dashed var(--bd);border-radius:12px;padding:16px;text-align:center"><input type="file" id="wf" accept="image/png,image/jpeg" multiple hidden onchange="addF(this.files)"><button class="btn sec sm" onclick="$('#wf').click()">اسحب الصور أو اضغط للتصفح</button><div class="sub" style="margin:6px 0 0">PNG, JPG – حد أقصى 10 ميجابايت للملف</div></div>`+(W.files||[]).map((f,i)=>`<div class="kv"><span>${esc(f.n)} · ${f.s} MB</span><button class="link" onclick="W.files.splice(${i},1);vNew()">حذف</button></div>`).join('')}
 function addF(fl){keep();W.files=W.files||[];[].forEach.call(fl,f=>{if(f.size<=1e7)W.files.push({n:f.name,s:(f.size/1e6).toFixed(1)})});vNew()}
@@ -309,14 +310,14 @@ function svcName(k){var s=ALL.filter(x=>x[0]===k)[0];return s?s[1]:'—'}
 var CATMAP={'سباكة':'plumb','كهرباء':'elec','دهانات وتشطيبات':'paint','تكييف وتبريد':'ac','نجارة':'carp','أجهزة منزلية':'appl'};
 var SYMC=['leak','nowater','gas','burn','spark','nopower','noise','broken','crack','lock','request'],LOCC=['kitchen','bath','living','bedroom','balcony','entrance','outside','other'],WHENC=['now','today','days','weeks'];
 var SYMN={gas:'ريحة غاز',burn:'ريحة حريق أو دخان',spark:'شرر أو صعقة كهربا'};
-var TR={key:'',res:null,fail:false,busy:false};
+var TR={key:'',res:null,fail:false,busy:false,failAt:0,tries:0};
 function payload(){return{description:W.desc||'',location:LOCC[PLACES.indexOf(W.place)]||null,symptoms:W.syms.map(s=>SYMC[SYMS.indexOf(s)]),onset:WHENC[WHEN.indexOf(W.when)]||null,vulnerable:!!W.vul}}
-function askModel(p,key){if(TR.fail||TR.busy)return;TR.busy=true;
-api('/api/predict','POST',p)
-.then(j=>{TR.res=j;TR.key=key;TR.busy=false;if(location.hash==='#new'){if(document.activeElement&&document.activeElement.tagName==='TEXTAREA')refreshSP();else vNew()}})
-.catch(()=>{TR.fail=true;TR.busy=false;if(location.hash==='#new')refreshSP()})}
-function refreshSP(){var e=$('#sp');if(e)e.innerHTML=sidePanel(triage())}
-function fromApi(j){var o={src:'model',svc:CATMAP[j.category]||CATMAP[(j.top_categories[0]||{}).label]||'',pr:'',conf:Math.round((j.category_confidence||0)*100),review:!!j.needs_review,safe:''};
+function askModel(p,key){if(TR.busy||(TR.fail&&Date.now()-TR.failAt<8000))return;TR.busy=true;
+api('/api/predict','POST',p).then(j=>{TR.res=(j&&Array.isArray(j.top_categories))?j:null;TR.key=key;TR.busy=false;TR.fail=false;TR.tries=0},
+()=>{TR.fail=true;TR.failAt=Date.now();TR.busy=false;if(++TR.tries<=3)setTimeout(()=>{if(location.hash==='#new')refreshSP()},8100)})
+.then(()=>{if(location.hash==='#new'){try{if(document.activeElement&&document.activeElement.tagName==='TEXTAREA')refreshSP();else vNew()}catch(e){console.error(e)}}})}
+function refreshSP(){var e=$('#sp');if(e){try{e.innerHTML=sidePanel(triage())}catch(x){console.error(x)}}}
+function fromApi(j){var o={src:'model',svc:CATMAP[j.category]||CATMAP[((j.top_categories||[])[0]||{}).label]||'',pr:'',conf:Math.round((j.category_confidence||0)*100),review:!!j.needs_review,safe:''};
 o.pr=j.priority==='emergency'?'emerg':j.priority==='urgent'?'urgent':j.priority==='normal'?'norm':'';
 var m=/^rule:(.+)$/.exec(j.priority_source||'');if(m)o.safe=m[1].split(',').map(k=>SYMN[k]||k).join('، ');
 if(j.priority_source==='safety_guard')o.safe='حماية أمان: احتمال الطوارئ مرتفع';
@@ -324,7 +325,7 @@ o.alts=(j.top_categories||[]).map(c=>CATMAP[c.label]).filter(k=>k&&k!==o.svc);
 if(W.svcO)o.svc=W.svcO;if(W.prO)o.pr=W.prO;return o}
 function triage(){var p=payload(),key=JSON.stringify(p);
 if(!p.description.trim()&&!p.symptoms.length)return triageLocal();
-if(TR.res&&TR.key===key)return fromApi(TR.res);
+if(TR.key===key)return TR.res?fromApi(TR.res):triageLocal();
 askModel(p,key);return triageLocal()}
 function vulBox(){return `<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:14px"><input type="checkbox" style="width:auto" ${W.vul?'checked':''} onchange="keep();W.vul=this.checked;vNew()"> في أطفال أو كبار سن أو مرضى في البيت؟</label>`}
 
